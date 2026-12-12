@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IshBozor — Ishchi va Mijozlar Platformasi</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --border: #e5e7eb;
+      --success: #16a34a;
+      --warning: #d97706;
+      --danger: #dc2626;
+      --default-avatar: #000000;
+    }
+
+    body.dark {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #3b82f6;
+      --primary-hover: #2563eb;
+      --border: #334155;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 20px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .nav-wrap {
+      max-width: 1160px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button, input, select, textarea {
+      font-size: 0.92rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      padding: 8px 12px;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.15s;
+    }
+
+    button.primary {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    button.primary:hover {
+      background: var(--primary-hover);
+    }
+
+    button.danger {
+      background: var(--danger);
+      color: #fff;
+      border-color: var(--danger);
+    }
+
+    button.ghost {
+      background: transparent;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 24px auto;
+      padding: 0 20px 60px;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .filters {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 16px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .worker-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: var(--default-avatar);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.05rem;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: rgba(37, 99, 235, 0.12);
+      color: var(--primary);
+      margin-top: 4px;
+    }
+
+    .verified {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-left: 4px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 0.88rem;
+    }
+
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 20px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .chat-box {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .msg {
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(37, 99, 235, 0.1);
+      font-size: 0.9rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #111827;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      z-index: 200;
+      display: none;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    @media (max-width: 600px) {
+      header {
+        padding: 12px 14px;
+      }
+      main {
+        padding: 0 14px 50px;
+      }
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="brand" onclick="setTab('workers')">IshBozor</div>
+      <div class="nav-actions">
+        <button class="ghost" onclick="setTab('workers')">Mutaxassislar</button>
+        <button class="ghost" onclick="setTab('jobs')">E'lonlar taxtasi</button>
+        <button class="ghost" onclick="setTab('saved')">Saqlanganlar (<span id="savedCount">0</span>)</button>
+        <button class="ghost" onclick="setTab('dashboard')">Kabinet</button>
+        <button class="ghost" onclick="toggleTheme()" id="themeBtn">Tungi rejim</button>
+        <button class="primary" onclick="openAuthModal()" id="authBtn">Kirish / Ro‘yxat</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="view-workers">
+      <div class="panel">
+        <h2>Mutaxassislarni qidirish va filtrlash</h2>
+        <div class="filters">
+          <input type="text" id="searchInput" placeholder="Ism yoki kasb bo‘yicha qidiruv..." oninput="renderWorkers()" />
+          <select id="categoryFilter" onchange="renderWorkers()">
+            <option value="">Barcha sohalar</option>
+            <option value="Dasturlash">Dasturlash</option>
+            <option value="Dizayn">Dizayn</option>
+            <option value="Qurilish va ta'mir">Qurilish va ta'mir</option>
+            <option value="Marketing">Marketing</option>
+          </select>
+          <select id="cityFilter" onchange="renderWorkers()">
+            <option value="">Barcha hududlar</option>
+            <option value="Toshkent">Toshkent</option>
+            <option value="Samarqand">Samarqand</option>
+            <option value="Buxoro">Buxoro</option>
+            <option value="Farg‘ona">Farg‘ona</option>
+          </select>
+          <select id="statusFilter" onchange="renderWorkers()">
+            <option value="">Barcha holatlar</option>
+            <option value="Ish qidirmoqda">Ish qidirmoqda</option>
+            <option value="Band">Band</option>
+            <option value="Vaqtincha mavjud emas">Vaqtincha mavjud emas</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid" id="workersGrid"></div>
+    </section>
+
+    <section id="view-jobs" style="display:none;">
+      <div class="panel">
+        <h2>Mijozlar e'lonlar taxtasi</h2>
+        <p class="muted">Loyiha e'lon qiling yoki mavjud e'lonlarga taklif yuboring.</p>
+        <div class="row-actions">
+          <button class="primary" onclick="openJobModal()">+ Yangi e'lon qo‘shish</button>
+        </div>
+      </div>
+      <div class="grid" id="jobsGrid"></div>
+    </section>
+
+    <section id="view-saved" style="display:none;">
+      <div class="panel">
+        <h2>Saqlangan mutaxassislar</h2>
+      </div>
+      <div class="grid" id="savedGrid"></div>
+    </section>
+
+    <section id="view-dashboard" style="display:none;">
+      <div id="dashboardContent" class="panel"></div>
+    </section>
+  </main>
+
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal">
+      <h3>Kirish / Ro‘yxatdan o‘tish</h3>
+      <p class="muted" style="margin:6px 0 14px;">Rolni tanlang va davom eting (ma'lumotlar brauzer xotirasida saqlanadi).</p>
+      <div class="form-group">
+        <label>Ism familiya</label>
+        <input type="text" id="authName" placeholder="Masalan: Azizbek Karimov" />
+      </div>
+      <div class="form-group">
+        <label>Rol</label>
+        <select id="authRole">
+          <option value="client">Mijoz (Ish beruvchi)</option>
+          <option value="worker">Ishchi (Mutaxassis)</option>
+          <option value="admin">Admin</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Hudud</label>
+        <input type="text" id="authCity" value="Toshkent" />
+      </div>
+      <div class="form-group">
+        <label>Soha (Ishchi uchun)</label>
+        <input type="text" id="authCategory" value="Dasturlash" />
+      </div>
+      <div class="form-group">
+        <label>Profil rasmi (ixtiyoriy — yuklanmasa, profil yuzi qora rangda bo‘ladi)</label>
+        <input type="file" id="authPhoto" accept="image/*" />
+      </div>
+      <div class="row-actions">
+        <button class="primary" onclick="submitAuth()">Saqlash va kirish</button>
+        <button class="ghost" onclick="closeModal('authModal')">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="hireModal">
+    <div class="modal">
+      <h3 id="hireTitle">Mutaxassisni yollash</h3>
+      <div class="form-group" style="margin-top:10px;">
+        <label>Buyurtma tavsifi</label>
+        <textarea id="hireDesc" rows="3" placeholder="Vazifa tafsilotlari..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Taklif etiladigan summa (so‘m)</label>
+        <input type="number" id="hireAmount" value="500000" />
+      </div>
+      <div class="form-group">
+        <label><input type="checkbox" id="hireEscrow" checked /> Xavfsiz bitim (Escrow — Click/Payme himoyasi)</label>
+      </div>
+      <div id="hireContacts" class="panel" style="padding:10px; margin-bottom:12px;"></div>
+      <div class="row-actions">
+        <button class="primary" onclick="confirmHire()">So‘rov yuborish</button>
+        <button class="ghost" onclick="closeModal('hireModal')">Bekor qilish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="chatModal">
+    <div class="modal">
+      <h3 id="chatTitle">Ichki chat</h3>
+      <div class="chat-box" id="chatMessages"></div>
+      <div class="row-actions">
+        <input type="text" id="chatInput" placeholder="Xabar yozing..." style="flex:1;" />
+        <button class="primary" onclick="sendChatMessage()">Yuborish</button>
+      </div>
+      <div class="row-actions">
+        <button class="ghost" onclick="closeModal('chatModal')">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="reviewModal">
+    <div class="modal">
+      <h3 id="reviewTitle">Baho va sharh qoldirish</h3>
+      <div class="form-group" style="margin-top:10px;">
+        <label>Reyting (1–5 yulduz)</label>
+        <select id="reviewStars">
+          <option value="5">5 yulduz — A'lo</option>
+          <option value="4">4 yulduz — Yaxshi</option>
+          <option value="3">3 yulduz — Qoniqarli</option>
+          <option value="2">2 yulduz — Sust</option>
+          <option value="1">1 yulduz — Yomon</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Izoh</label>
+        <textarea id="reviewText" rows="3" placeholder="Hamkorlik haqida fikringiz..."></textarea>
+      </div>
+      <div class="row-actions">
+        <button class="primary" onclick="submitReview()">Saqlash</button>
+        <button class="ghost" onclick="closeModal('reviewModal')">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="jobModal">
+    <div class="modal">
+      <h3>Yangi e'lon joylashtirish</h3>
+      <div class="form-group" style="margin-top:10px;">
+        <label>E'lon sarlavhasi</label>
+        <input type="text" id="jobTitle" placeholder="Masalan: Telegram bot va sayt yaratish" />
+      </div>
+      <div class="form-group">
+        <label>Byudjet (so‘m)</label>
+        <input type="number" id="jobBudget" value="1200000" />
+      </div>
+      <div class="form-group">
+        <label>Tavsif</label>
+        <textarea id="jobDesc" rows="3" placeholder="Talablar va muddat..."></textarea>
+      </div>
+      <div class="row-actions">
+        <button class="primary" onclick="createJob()">E'lonni joylash</button>
+        <button class="ghost" onclick="closeModal('jobModal')">Yopish</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "ishbozor_state_v1";
+
+    const defaultState = {
+      dark: false,
+      currentUser: null,
+      selectedWorkerId: null,
+      savedIds: [],
+      workers: [
+        {
+          id: "w1",
+          name: "Jasur Alimov",
+          category: "Dasturlash",
+          city: "Toshkent",
+          experience: 4,
+          price: "150 000 so‘m / soat",
+          status: "Ish qidirmoqda",
+          verified: true,
+          photo: "",
+          phone: "+998 90 123 45 67",
+          telegram: "@jasur_dev",
+          reviews: [5, 5, 4]
+        },
+        {
+          id: "w2",
+          name: "Madina Rasulova",
+          category: "Dizayn",
+          city: "Samarqand",
+          experience: 3,
+          price: "800 000 so‘m / loyiha",
+          status: "Ish qidirmoqda",
+          verified: true,
+          photo: "",
+          phone: "+998 91 555 22 11",
+          telegram: "@madina_ui",
+          reviews: [5, 5]
+        },
+        {
+          id: "w3",
+          name: "Rustam Qodirov",
+          category: "Qurilish va ta'mir",
+          city: "Buxoro",
+          experience: 7,
+          price: "250 000 so‘m / kun",
+          status: "Band",
+          verified: false,
+          photo: "",
+          phone: "+998 93 777 88 99",
+          telegram: "@rustam_usta",
+          reviews: [4, 5, 4, 5]
+        }
+      ],
+      jobs: [
+        {
+          id: "j1",
+          title: "Kichik do‘kon uchun landing sahifa",
+          budget: "1 000 000 so‘m",
+          desc: "Mobil versiyasi bilan tezkor sahifa kerak.",
+          proposals: 2
+        }
+      ],
+      orders: [],
+      chats: {}
+    };
+
+    let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || defaultState;
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      updateSavedCount();
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 3000);
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.body.classList.toggle("dark", state.dark);
+      document.getElementById("themeBtn").textContent = state.dark ? "Kunduzgi rejim" : "Tungi rejim";
+      saveState();
+    }
+
+    function setTab(tab) {
+      ["workers", "jobs", "saved", "dashboard"].forEach(name => {
+        document.getElementById("view-" + name).style.display = name === tab ? "block" : "none";
+      });
+      if (tab === "workers") renderWorkers();
+      if (tab === "jobs") renderJobs();
+      if (tab === "saved") renderSaved();
+      if (tab === "dashboard") renderDashboard();
+    }
+
+    function getBayesianRating(reviews) {
+      if (!reviews || !reviews.length) return "0.0";
+      const priorMean = 4.2;
+      const priorWeight = 2;
+      const sum = reviews.reduce((a, b) => a + Number(b), 0);
+      const score = (priorWeight * priorMean + sum) / (priorWeight + reviews.length);
+      return score.toFixed(1);
+    }
+
+    function getInitials(name) {
+      return (name || "IB")
+        .split(" ")
+        .map(p => p[0])
+        .join("")
+        .toUpperCase()
+        .slice(0, 2);
+    }
+
+    function renderAvatarHTML(userObj) {
+      if (userObj && userObj.photo) {
+        return `<div class="avatar"><img src="${userObj.photo}" alt="${userObj.name}" /></div>`;
+      }
+      return `<div class="avatar">${getInitials(userObj ? userObj.name : "IB")}</div>`;
+    }
+
+    function renderWorkers() {
+      const q = document.getElementById("searchInput").value.toLowerCase().trim();
+      const cat = document.getElementById("categoryFilter").value;
+      const city = document.getElementById("cityFilter").value;
+      const st = document.getElementById("statusFilter").value;
+
+      const filtered = state.workers.filter(w => {
+        const matchQ = !q || w.name.toLowerCase().includes(q) || w.category.toLowerCase().includes(q);
+        const matchCat = !cat || w.category === cat;
+        const matchCity = !city || w.city === city;
+        const matchSt = !st || w.status === st;
+        return matchQ && matchCat && matchCity && matchSt;
+      });
+
+      const grid = document.getElementById("workersGrid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="panel"><p class="muted">Mos mutaxassis topilmadi.</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(w => {
+        const isSaved = state.savedIds.includes(w.id);
+        return `
+          <div class="card">
+            <div>
+              <div class="worker-top">
+                ${renderAvatarHTML(w)}
+                <div>
+                  <div>
+                    <strong>${w.name}</strong>
+                    ${w.verified ? `<span class="verified">✔ Tasdiqlangan</span>` : ""}
+                  </div>
+                  <div class="muted">${w.category} • ${w.city}</div>
+                  <div class="badge">${w.status}</div>
+                </div>
+              </div>
+              <p style="margin-top:10px;"><strong>Narx:</strong> ${w.price}</p>
+              <p class="muted">Tajriba: ${w.experience} yil • Reyting: ★ ${getBayesianRating(w.reviews)} (${w.reviews.length} baho)</p>
+            </div>
+            <div class="row-actions">
+              <button class="primary" onclick="openHireModal('${w.id}')">Yollash</button>
+              <button class="ghost" onclick="openChatModal('${w.id}')">Chat</button>
+              <button class="ghost" onclick="openReviewModal('${w.id}')">Baho</button>
+              <button class="ghost" onclick="toggleSave('${w.id}')">${isSaved ? "Saqlangan" : "Saqlash"}</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderJobs() {
+      const grid = document.getElementById("jobsGrid");
+      grid.innerHTML = state.jobs.map(j => `
+        <div class="card">
+          <div>
+            <strong>${j.title}</strong>
+            <p class="muted" style="margin:6px 0;">${j.desc}</p>
+            <p><strong>Byudjet:</strong> ${j.budget}</p>
+            <p class="muted">Takliflar soni: ${j.proposals}</p>
+          </div>
+          <div class="row-actions">
+            <button class="primary" onclick="applyJob('${j.id}')">Taklif yuborish</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderSaved() {
+      const grid = document.getElementById("savedGrid");
+      const list = state.workers.filter(w => state.savedIds.includes(w.id));
+      if (!list.length) {
+        grid.innerHTML = `<div class="panel"><p class="muted">Hozircha saqlangan mutaxassislar yo‘q.</p></div>`;
+        return;
+      }
+      grid.innerHTML = list.map(w => `
+        <div class="card">
+          <div class="worker-top">
+            ${renderAvatarHTML(w)}
+            <div>
+              <strong>${w.name}</strong>
+              <div class="muted">${w.category} • ${w.city}</div>
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="primary" onclick="openHireModal('${w.id}')">Yollash</button>
+            <button class="ghost" onclick="toggleSave('${w.id}')">O‘chirish</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function updateUserPhoto(input) {
+      if (!input.files || !input.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        state.currentUser.photo = e.target.result;
+        if (state.currentUser.workerId) {
+          const w = state.workers.find(x => x.id === state.currentUser.workerId);
+          if (w) w.photo = e.target.result;
+        }
+        saveState();
+        renderDashboard();
+        renderWorkers();
+        showToast("Profil rasmi yangilandi!");
+      };
+      reader.readAsDataURL(input.files[0]);
+    }
+
+    function removeUserPhoto() {
+      state.currentUser.photo = "";
+      if (state.currentUser.workerId) {
+        const w = state.workers.find(x => x.id === state.currentUser.workerId);
+        if (w) w.photo = "";
+      }
+      saveState();
+      renderDashboard();
+      renderWorkers();
+      showToast("Profil rasmi o‘chirildi (qora rang tiklandi).");
+    }
+
+    function renderDashboard() {
+      const box = document.getElementById("dashboardContent");
+      if (!state.currentUser) {
+        box.innerHTML = `<h3>Kabinet</h3><p class="muted" style="margin:8px 0;">Davom etish uchun tizimga kiring.</p><button class="primary" onclick="openAuthModal()">Kirish</button>`;
+        return;
+      }
+
+      const adminControls = state.currentUser.role === "admin"
+        ? `
+          <hr style="margin:14px 0; border-color:var(--border);" />
+          <h4>Admin boshqaruvi (Tasdiqlash belgisi)</h4>
+          ${state.workers.map(w => `
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:8px;">
+              <span>${w.name} (${w.verified ? "Tasdiqlangan" : "Tasdiqlanmagan"})</span>
+              <button class="ghost" onclick="toggleVerify('${w.id}')">Holatni o‘zgartirish</button>
+            </div>
+          `).join("")}
+        `
+        : "";
+
+      box.innerHTML = `
+        <div class="worker-top" style="margin-bottom:14px;">
+          ${renderAvatarHTML(state.currentUser)}
+          <div>
+            <h3>${state.currentUser.name}</h3>
+            <p class="muted">Rol: ${state.currentUser.role} • Hudud: ${state.currentUser.city}</p>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Profil rasmini yuklash / almashtirish:</label>
+          <input type="file" accept="image/*" onchange="updateUserPhoto(this)" />
+          ${state.currentUser.photo ? `<div class="row-actions"><button class="danger" onclick="removeUserPhoto()">Rasmni o‘chirish</button></div>` : ""}
+        </div>
+        <hr style="margin:14px 0; border-color:var(--border);" />
+        <p><strong>Yuborilgan buyurtmalar:</strong> ${state.orders.length} ta</p>
+        ${state.orders.map(o => `<div class="msg" style="margin-top:6px;">${o.workerName} — ${Number(o.amount).toLocaleString()} so‘m (${o.escrow ? "Escrow yoqilgan" : "Oddiy"})</div>`).join("")}
+        ${adminControls}
+        <div class="row-actions" style="margin-top:14px;">
+          <button class="ghost" onclick="logoutUser()">Chiqish</button>
+        </div>
+      `;
+    }
+
+    function openAuthModal() {
+      document.getElementById("authModal").classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function submitAuth() {
+      const name = document.getElementById("authName").value.trim() || "Foydalanuvchi";
+      const role = document.getElementById("authRole").value;
+      const city = document.getElementById("authCity").value.trim() || "Toshkent";
+      const category = document.getElementById("authCategory").value.trim() || "Dasturlash";
+      const fileInput = document.getElementById("authPhoto");
+
+      const finishLogin = (photoData = "") => {
+        let workerId = null;
+        if (role === "worker") {
+          workerId = "w_" + Date.now();
+          state.workers.unshift({
+            id: workerId,
+            name,
+            category,
+            city,
+            experience: 1,
+            price: "Kelishuv asosida",
+            status: "Ish qidirmoqda",
+            verified: false,
+            photo: photoData,
+            phone: "+998 90 000 00 00",
+            telegram: "@ishbozor_user",
+            reviews: []
+          });
+        }
+        state.currentUser = { name, role, city, category, photo: photoData, workerId };
+        document.getElementById("authBtn").textContent = name;
+        saveState();
+        closeModal("authModal");
+        renderWorkers();
+        showToast("Xush kelibsiz, " + name + "!");
+      };
+
+      if (fileInput.files && fileInput.files[0]) {
+        const reader = new FileReader();
+        reader.onload = e => finishLogin(e.target.result);
+        reader.readAsDataURL(fileInput.files[0]);
+      } else {
+        finishLogin("");
+      }
+    }
+
+    function logoutUser() {
+      state.currentUser = null;
+      document.getElementById("authBtn").textContent = "Kirish / Ro‘yxat";
+      saveState();
+      renderDashboard();
+      showToast("Tizimdan chiqildi.");
+    }
+
+    function openHireModal(workerId) {
+      if (!state.currentUser) {
+        showToast("Avval tizimga kiring.");
+        openAuthModal();
+        return;
+      }
+      const w = state.workers.find(x => x.id === workerId);
+      state.selectedWorkerId = workerId;
+      document.getElementById("hireTitle").textContent = w.name + "ni yollash";
+      document.getElementById("hireContacts").innerHTML = `
+        <strong>Aloqa ma'lumotlari ochildi:</strong><br/>
+        Telefon: ${w.phone} • Telegram: ${w.telegram}
+      `;
+      document.getElementById("hireModal").classList.add("open");
+    }
+
+    function confirmHire() {
+      const w = state.workers.find(x => x.id === state.selectedWorkerId);
+      const desc = document.getElementById("hireDesc").value.trim() || "Buyurtma";
+      const amount = document.getElementById("hireAmount").value || 0;
+      const escrow = document.getElementById("hireEscrow").checked;
+
+      state.orders.push({
+        workerName: w.name,
+        desc,
+        amount,
+        escrow
+      });
+      saveState();
+      closeModal("hireModal");
+      showToast("So‘rov yuborildi! Telegram bot bildirishnomasi faollashtirildi.");
+    }
+
+    function openChatModal(workerId) {
+      const w = state.workers.find(x => x.id === workerId);
+      state.selectedWorkerId = workerId;
+      document.getElementById("chatTitle").textContent = "Chat: " + w.name;
+      renderChatMessages();
+      document.getElementById("chatModal").classList.add("open");
+    }
+
+    function renderChatMessages() {
+      const msgs = state.chats[state.selectedWorkerId] || ["Assalomu alaykum! Loyiha bo‘yicha savolingiz bormi?"];
+      document.getElementById("chatMessages").innerHTML = msgs.map(m => `<div class="msg">${m}</div>`).join("");
+    }
+
+    function sendChatMessage() {
+      const input = document.getElementById("chatInput");
+      const text = input.value.trim();
+      if (!text) return;
+      if (!state.chats[state.selectedWorkerId]) {
+        state.chats[state.selectedWorkerId] = ["Assalomu alaykum! Loyiha bo‘yicha savolingiz bormi?"];
+      }
+      state.chats[state.selectedWorkerId].push(text);
+      input.value = "";
+      saveState();
+      renderChatMessages();
+    }
+
+    function openReviewModal(workerId) {
+      if (!state.currentUser) {
+        showToast("Baho qoldirish uchun tizimga kiring.");
+        openAuthModal();
+        return;
+      }
+      const w = state.workers.find(x => x.id === workerId);
+      state.selectedWorkerId = workerId;
+      document.getElementById("reviewTitle").textContent = w.name + " uchun baho";
+      document.getElementById("reviewModal").classList.add("open");
+    }
+
+    function submitReview() {
+      const stars = Number(document.getElementById("reviewStars").value);
+      const w = state.workers.find(x => x.id === state.selectedWorkerId);
+      w.reviews.push(stars);
+      saveState();
+      closeModal("reviewModal");
+      renderWorkers();
+      showToast("Bahoyingiz qo‘shildi!");
+    }
+
+    function toggleSave(workerId) {
+      if (state.savedIds.includes(workerId)) {
+        state.savedIds = state.savedIds.filter(id => id !== workerId);
+      } else {
+        state.savedIds.push(workerId);
+      }
+      saveState();
+      renderWorkers();
+      renderSaved();
+    }
+
+    function updateSavedCount() {
+      document.getElementById("savedCount").textContent = state.savedIds.length;
+    }
+
+    function openJobModal() {
+      if (!state.currentUser) {
+        showToast("E'lon joylash uchun tizimga kiring.");
+        openAuthModal();
+        return;
+      }
+      document.getElementById("jobModal").classList.add("open");
+    }
+
+    function createJob() {
+      const title = document.getElementById("jobTitle").value.trim();
+      const budget = Number(document.getElementById("jobBudget").value || 0).toLocaleString() + " so‘m";
+      const desc = document.getElementById("jobDesc").value.trim();
+      if (!title) return;
+
+      state.jobs.unshift({
+        id: "j_" + Date.now(),
+        title,
+        budget,
+        desc,
+        proposals: 0
+      });
+      saveState();
+      closeModal("jobModal");
+      renderJobs();
+      showToast("E'lon joylandi!");
+    }
+
+    function applyJob(jobId) {
+      const job = state.jobs.find(j => j.id === jobId);
+      if (job) {
+        job.proposals += 1;
+        saveState();
+        renderJobs();
+        showToast("Taklifingiz yuborildi!");
+      }
+    }
+
+    function toggleVerify(workerId) {
+      const w = state.workers.find(x => x.id === workerId);
+      if (w) {
+        w.verified = !w.verified;
+        saveState();
+        renderWorkers();
+        renderDashboard();
+      }
+    }
+
+    if (state.dark) {
+      document.body.classList.add("dark");
+      document.getElementById("themeBtn").textContent = "Kunduzgi rejim";
+    }
+    if (state.currentUser) {
+      document.getElementById("authBtn").textContent = state.currentUser.name;
+    }
+    updateSavedCount();
+    renderWorkers();
+  </script>
+</body>
+</html>
